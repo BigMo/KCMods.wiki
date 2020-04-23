@@ -1,7 +1,7 @@
 This API provides functionality to interact with the mod menu.
 
 # Setup
-In order to use the API in your project, copy the files `Zat.InterModComm.cs` and `Zat.ModMenu.API` into your project. That's all there is to it!
+In order to use the API in your project, copy the files `Zat.InterModComm.cs` and `Zat.ModMenu.API` into your project. To test them, make sure you subscribed to the [ModMenu mod on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2071244182) or else the menu will not show up (press O to toggle the menu on and off). That's all there is to it!
 
 # Mod Menu Structure
 The mod menu is a loose collection of **SettingsEntrys**. These are the individual settings you can see in the menu, containing
@@ -17,7 +17,7 @@ Mods may share settings, however if you wish to update a shared setting's UI, ma
 
 # Workflow
 Using the mod menu in your own mod is rather simple. Here's all you need to do:
-1. Build a `ModConfig` using the `ModConfigBuilder`. Besides specifying basic information about your mod (name, version, author), it allows you to add settings to your config:
+1. Build a `ModConfig` using the `ModConfigBuilder`. Besides specifying basic information about your mod (name, version, author), it allows you to add settings to your config. _Important: Your mods won't show up in the menu if you didn't specify any settings!_
 ```csharp
 var config = ModConfigBuilder.
     .Create("Minimap", "v1.3", "Zat")
