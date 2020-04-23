@@ -34,7 +34,7 @@ ModSettingsBootstrapper.Register(config, OnModRegistered, OnModRegistrationFaile
 ```
 > *Note: Mod loading happens synchroniously, however you won't have much control over the order the mods are loaded in or the time it takes to load them. ModSettingsBootstrapper will retry to register your config and even wait between retries. This process can take a few seconds so you may want to decouple your mod's logic from this.*
 
-The first callback will receive a reference to a `ModSettingsProxy` that allows for direct interaction with the mod menu and an array of `SettingEntry`s that were loaded (in case any settings matching your config were saved earlier). In this callback you can register event listeners that are fired when certain settings are updated:
+The first callback will receive a reference to a `ModSettingsProxy` that allows for direct interaction with the mod menu and an array of `SettingEntry`s that were loaded (in case any settings matching your config were saved earlier). In this callback you can register event listeners that are fired when certain settings are updated or when a reset was issued via UI ("Reset" button clicked):
 ```csharp
 private void OnModRegistered(ModSettingsProxy proxy, SettingsEntry[] saved)
 {
@@ -43,5 +43,6 @@ private void OnModRegistered(ModSettingsProxy proxy, SettingsEntry[] saved)
         setting.slider.label = $"Size: {(int)setting.slider.value}px"; //Update the slider's label in the UI
         proxy.UpdateSetting(setting, () => { /* Called when the update was successful */, (ex) => { /* Called when the update failed*/ });
     });
+    proxy.AddResetIssuedListener(()=> { /* Implement Update-calls that restore default values */ });
 }
 ```
