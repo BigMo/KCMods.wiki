@@ -1,5 +1,8 @@
 This API provides functionality to interact with the mod menu.
 
+# Setup
+In order to use the API in your project, copy the files `Zat.InterModComm.cs` and `Zat.ModMenu.API` into your project. That's all there is to it!
+
 # Mod Menu Structure
 The mod menu is a loose collection of **SettingsEntrys**. These are the individual settings you can see in the menu, containing
 * a path (`<category 1>/.../<category n>/<name>`), 
