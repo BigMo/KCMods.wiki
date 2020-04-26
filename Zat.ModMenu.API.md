@@ -1,5 +1,13 @@
 This API provides functionality to interact with the mod menu.
 
+- [Setup](#setup)
+- [Mod Menu Structure](#mod-menu-structure)
+  * [Supported Setting Types](#supported-setting-types)
+- [Workflow](#workflow)
+- [Troubleshooting](#troubleshooting)
+  * [Locating Errors](#locating-errors)
+  * [Common Problems](#common-problems)
+
 # Setup
 In order to use the API in your project, copy the files `Zat.InterModComm.cs` and `Zat.ModMenu.API` into your project. To test them, make sure you subscribed to the [ModMenu mod on Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=2071244182) or else the menu will not show up (press O to toggle the menu on and off). That's all there is to it!
 
@@ -14,6 +22,15 @@ The mod menu automatically generates all UI elements and puts them into categori
 > *Note: If a setting does not provide a category in its path, it is placed in the "Unspecified" default category.*
 
 Mods may share settings, however if you wish to update a shared setting's UI, make sure only one mod changes it upon receiving UI updates. If multiple mods change a shared setting's UI upon receiving UI updates, the menu may indefinitely trigger UI updates due to receiving varying data about a setting from various mods.
+
+## Supported Setting Types
+As of now, the mod menu implements the following types of settings:
+* **Button** (`EntryType.Button`): A simple button with a configurable label. It will trigger an update whenever it is pressed. Use it to allow users to execute functions of your mod, e.g. resetting or cleaning up stuff.
+* **Slider** (`EntryType.Slider`): A numeric slider with configurable minimum, maximum, value and label. You can also set it to only allow whole numer selections. It will trigger an update when its value changes. Use it to let users configure any numeric values.
+* **Select** (`EntryType.Select`): A dropdown menu with configurable options to choose from and selected index. It will trigger an update when users select an option. You can use it to allow users to choose from various options (e.g. difficulty "Very Easy", "Easy", "Normal", "Hard", "Very Hard").
+* **Toggle** (`EntryType.Toggle`): A checkbox with configurable label and value. It will trigger an update it is being clicked. Use it to allow users to toggle options on and off (e.g. enable/disable your mod).
+* **Color** (`EntryType.Color`): A color-picker featuring sliders for RGBA channels with configurable color value. It will trigger an update whenever a slider is being modified by users. Use it to allow users to pick a color for something (e.g. the color of visual indicators).
+* **Hotkey** (`EntryType.Hotkey`): A button that listens for keypresses when being clicked. It will trigger an update whenever a new key was set by users. Use it to allow users to rebind mod-functionality (e.g. bind a toggle-key to toggle your mod on/off).
 
 # Workflow
 Using the mod menu in your own mod is rather simple. Here's all you need to do:
@@ -49,3 +66,15 @@ private void OnModRegistered(ModSettingsProxy proxy, SettingsEntry[] saved)
     proxy.AddResetIssuedListener(()=> { /* Implement Update-calls that restore default values */ });
 }
 ```
+
+# Troubleshooting
+So you encountered a problem using the menu. Please make sure you're using the latest files (`Zat.InterModComm.cs`, `Zat.ModMenu.API.cs`)!
+
+## Locating Errors
+The mod menu outputs errors to `output.txt` in its mod folder and this is a good place to start investigating errors. The API itself, used in your own mod, provides quite some debugging prints, too. To enable them, set the static fields `ModSettingsProxy.Helper` and `IMCPort.helper` to an instance of `KCModHelper` (obtained in `OnScriptLoad` and `PreScriptLoad`). They will then print out any errors they encounter into your local `output.txt` file in your mod's folder.
+
+## Common Problems
+These are some problems that developers encountered when working with the menu:
+* **Registration failed in mod, but mod menu registered mod**: The API may respond with e.g. `The RPC timed out and was not answered in-time` or other error messages when you `OnModRegistered` callback throws an exception. Please make sure that you handle exceptions in your callbacks!
+* **No settings displayed in mod menu**: Please make sure to _actually define any settings_ in your ModConfig before registering it.
+* **The mod menu doesn't show**: Make sure that you actually subscribed to the mod menu in Steam Workshop and that is is enabled and running (check its `output.txt`, it will issue a line saying that it started execution). Press `O` to toggle the menu on and off.
